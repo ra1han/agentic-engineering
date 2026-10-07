@@ -1,0 +1,1823 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <title>LLM/AI Application Design Patterns</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-hover: #f3f4f6;
+      --border: #d1d9e0;
+      --border-subtle: #e5e7eb;
+      --text: #1f2328;
+      --text-muted: #656d76;
+      --accent: #0969da;
+      --accent-subtle: rgba(9,105,218,0.1);
+      --success: #1a7f37;
+      --success-subtle: rgba(26,127,55,0.1);
+      --warning: #9a6700;
+      --warning-subtle: rgba(154,103,0,0.1);
+      --danger: #d1242f;
+      --danger-subtle: rgba(209,36,47,0.1);
+      --purple: #8250df;
+      --purple-subtle: rgba(130,80,223,0.1);
+      --shadow: 0 1px 3px rgba(31,35,40,0.12);
+      --header-bg: rgba(255,255,255,0.85);
+      --code-lang-bg: #eff2f5;
+      --code-lang-text: #656d76;
+      --copy-btn-bg: rgba(175,184,193,0.2);
+      --copy-btn-border: rgba(31,35,40,0.15);
+      --copy-btn-text: #1f2328;
+      --copy-btn-hover-bg: rgba(175,184,193,0.4);
+      --table-head-bg: rgba(175,184,193,0.12);
+      --table-header-bg: #f6f8fa;
+      --table-row-border: rgba(175,184,193,0.2);
+      --table-row-hover: rgba(175,184,193,0.08);
+      --inline-code-bg: rgba(175,184,193,0.2);
+      --scroll-thumb: #afb8c1;
+      --scroll-track: transparent;
+      --plain-code-text: #57606a;
+      --plain-code-bg: #f6f8fa;
+      --line-number-color: #afb8c1;
+      --tree-icon-color: #0969da;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-hover: #1c2128;
+      --border: #30363d;
+      --border-subtle: #21262d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-subtle: rgba(56,139,253,0.15);
+      --success: #3fb950;
+      --success-subtle: rgba(46,160,67,0.15);
+      --warning: #d29922;
+      --warning-subtle: rgba(187,128,9,0.15);
+      --danger: #f85149;
+      --danger-subtle: rgba(248,81,73,0.15);
+      --purple: #bc8cff;
+      --purple-subtle: rgba(163,113,247,0.15);
+      --shadow: 0 1px 3px rgba(0,0,0,0.3);
+      --header-bg: rgba(13,17,23,0.85);
+      --code-lang-bg: #21262d;
+      --code-lang-text: #8b949e;
+      --copy-btn-bg: rgba(110,118,129,0.4);
+      --copy-btn-border: rgba(240,246,252,0.1);
+      --copy-btn-text: #c9d1d9;
+      --copy-btn-hover-bg: rgba(110,118,129,0.6);
+      --table-head-bg: rgba(99,110,123,0.1);
+      --table-header-bg: #161b22;
+      --table-row-border: rgba(99,110,123,0.2);
+      --table-row-hover: rgba(99,110,123,0.08);
+      --inline-code-bg: rgba(110,118,129,0.25);
+      --scroll-thumb: #484f58;
+      --scroll-track: transparent;
+      --plain-code-text: #8b949e;
+      --plain-code-bg: #161b22;
+      --line-number-color: #484f58;
+      --tree-icon-color: #58a6ff;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Header */
+    .page-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--header-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .page-header-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--accent-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .page-header-icon svg {
+      width: 16px;
+      height: 16px;
+      fill: var(--accent);
+    }
+
+    .page-header-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .page-header-meta {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Main content area */
+    .page-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      max-width: 1340px;
+      margin: 0 auto;
+      gap: 0;
+      transition: grid-template-columns 0.2s;
+    }
+
+    .page-layout.toc-hidden {
+      grid-template-columns: 0px 1fr;
+    }
+
+    /* TOC Sidebar */
+    .toc-sidebar {
+      position: sticky;
+      top: 56px;
+      height: calc(100vh - 56px);
+      overflow-y: auto;
+      padding: 24px 16px;
+      border-right: 1px solid var(--border-subtle);
+      transition: margin-left 0.2s, opacity 0.2s;
+    }
+
+    .toc-sidebar.collapsed {
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      padding: 0;
+      border-right: none;
+    }
+
+    .toc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .toc-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+    }
+
+    .toc-collapse-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 4px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+    }
+
+    .toc-collapse-btn:hover {
+      color: var(--accent);
+      background: var(--accent-subtle);
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .toc-list li {
+      margin: 0;
+    }
+
+    .toc-list a {
+      display: block;
+      padding: 5px 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-decoration: none;
+      border-radius: 4px;
+      border-left: 2px solid transparent;
+      transition: color 0.1s, background 0.1s, border-color 0.1s;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toc-list a:hover {
+      color: var(--text);
+      background: var(--surface-hover);
+    }
+
+    .toc-list a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-subtle);
+      font-weight: 500;
+    }
+
+    .toc-list .toc-h3 {
+      padding-left: 22px;
+      font-size: 12px;
+    }
+
+    /* Toggle button when sidebar hidden */
+    .toc-show-btn {
+      position: fixed;
+      left: 12px;
+      top: 68px;
+      z-index: 90;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 6px 8px;
+      cursor: pointer;
+      color: var(--text-muted);
+      box-shadow: var(--shadow);
+      display: none;
+      align-items: center;
+      transition: color 0.15s;
+    }
+
+    .toc-show-btn:hover {
+      color: var(--accent);
+    }
+
+    .toc-show-btn.visible {
+      display: flex;
+    }
+
+    .page-container {
+      padding: 40px 32px 80px;
+      min-width: 0;
+    }
+
+    @media (max-width: 900px) {
+      .page-layout { grid-template-columns: 1fr; }
+      .toc-sidebar { display: none; }
+      .toc-show-btn { display: none !important; }
+      .page-container { padding: 24px 16px 60px; }
+      .page-header { padding: 10px 16px; }
+    }
+
+    /* Document title */
+    .markdown-body h1:first-child {
+      font-size: 2.2em;
+      border-bottom: none;
+      padding-bottom: 0;
+      margin-bottom: 8px;
+    }
+
+    /* Frontmatter metadata bar */
+    .frontmatter-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 16px;
+      margin: 0 0 24px;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      font-size: 0.85em;
+      color: var(--text-muted);
+    }
+
+    .frontmatter-meta .meta-item strong {
+      color: var(--text);
+      font-weight: 500;
+      margin-right: 4px;
+    }
+
+    .markdown-body {
+      min-width: 200px;
+      max-width: 100%;
+      font-size: 16px;
+    }
+
+    /* Collapsible sections */
+    .collapsible-section {
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      margin: 16px 0;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+
+    .collapsible-section:hover {
+      border-color: var(--border);
+    }
+
+    .collapsible-section summary {
+      font-size: 1.25em;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 16px 20px;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      user-select: none;
+      transition: background 0.1s;
+    }
+
+    .collapsible-section summary:hover {
+      background: var(--surface-hover);
+    }
+
+    .collapsible-section summary::before {
+      content: "";
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      background: var(--accent-subtle);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230969da' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='9 18 15 12 9 6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+      transition: transform 0.2s ease, background-color 0.15s;
+    }
+
+    .collapsible-section[open] summary::before {
+      transform: rotate(90deg);
+      background-color: var(--accent-subtle);
+    }
+
+    .collapsible-section summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .collapsible-section > *:not(summary) {
+      padding: 0 20px;
+    }
+
+    .collapsible-section[open] summary {
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    /* Code blocks */
+    .code-block-wrapper {
+      position: relative;
+      margin: 16px 0;
+    }
+
+    .code-block-wrapper pre {
+      border-radius: 8px !important;
+      border: 1px solid var(--border-subtle) !important;
+      padding: 16px !important;
+      overflow-x: auto;
+    }
+
+    .code-lang-label {
+      position: absolute;
+      top: 0;
+      right: 0;
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 3px 10px;
+      background: var(--code-lang-bg);
+      color: var(--code-lang-text);
+      border-bottom-left-radius: 6px;
+      border-top-right-radius: 7px;
+    }
+
+    .code-copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--copy-btn-border);
+      background: var(--copy-btn-bg);
+      color: var(--copy-btn-text);
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.15s, background 0.1s;
+      backdrop-filter: blur(4px);
+    }
+
+    .code-block-wrapper:hover .code-copy-btn {
+      opacity: 1;
+    }
+
+    .code-copy-btn:hover {
+      background: var(--copy-btn-hover-bg);
+    }
+
+    .code-copy-btn.copied {
+      background: var(--success-subtle);
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    /* Line numbers */
+    .code-block-wrapper pre code {
+      counter-reset: line;
+    }
+
+    .code-block-wrapper pre code .line {
+      counter-increment: line;
+      display: inline-block;
+      width: 100%;
+    }
+
+    .code-block-wrapper.has-line-numbers pre code .line::before {
+      content: counter(line);
+      display: inline-block;
+      width: 2.5em;
+      margin-right: 1em;
+      padding-right: 0.5em;
+      text-align: right;
+      color: var(--line-number-color);
+      border-right: 1px solid var(--border-subtle);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .code-block-wrapper.has-line-numbers pre code .line:last-child:empty::before {
+      display: none;
+    }
+
+    /* Plain text code blocks (no language detected) */
+    .code-block-wrapper.plain-text pre {
+      background: var(--plain-code-bg) !important;
+      color: var(--plain-code-text) !important;
+      font-style: italic;
+    }
+
+    .code-block-wrapper.plain-text pre code span {
+      color: var(--plain-code-text) !important;
+    }
+
+    /* File tree blocks */
+    .code-block-wrapper.file-tree pre {
+      background: var(--surface) !important;
+      color: var(--text) !important;
+      font-style: normal;
+      font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", "SF Mono", Consolas, monospace;
+      line-height: 1.8;
+      letter-spacing: 0.02em;
+    }
+
+    .code-block-wrapper.file-tree pre code span {
+      color: var(--text) !important;
+    }
+
+    .code-block-wrapper.file-tree .tree-icon {
+      color: var(--tree-icon-color);
+      margin-right: 4px;
+      font-style: normal;
+    }
+
+    .code-block-wrapper.file-tree .tree-connector {
+      color: var(--line-number-color);
+      font-style: normal;
+    }
+
+    .code-block-wrapper.file-tree .tree-dir {
+      font-weight: 600;
+      font-style: normal;
+    }
+
+    .code-block-wrapper.file-tree .tree-file {
+      font-style: normal;
+    }
+
+    /* Task lists */
+    .markdown-body .task-list-item {
+      list-style: none;
+      position: relative;
+    }
+
+    .markdown-body .task-list-item input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--border);
+      border-radius: 4px;
+      vertical-align: middle;
+      margin-right: 8px;
+      position: relative;
+      top: -1px;
+      cursor: default;
+    }
+
+    .markdown-body .task-list-item input[type="checkbox"]:checked {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .markdown-body .task-list-item input[type="checkbox"]:checked::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 1px;
+      width: 6px;
+      height: 10px;
+      border: solid white;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    /* Blockquotes */
+    .markdown-body blockquote {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-subtle);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      margin: 16px 0;
+    }
+
+    /* GitHub-style alerts */
+    .github-alert {
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 16px 0;
+      border-left: 4px solid;
+    }
+
+    .github-alert-title {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9em;
+      margin-bottom: 6px;
+    }
+
+    .github-alert p {
+      margin: 0;
+      font-size: 0.95em;
+    }
+
+    .alert-note {
+      background: var(--accent-subtle);
+      border-color: var(--accent);
+    }
+    .alert-note .github-alert-title { color: var(--accent); }
+
+    .alert-tip {
+      background: var(--success-subtle);
+      border-color: var(--success);
+    }
+    .alert-tip .github-alert-title { color: var(--success); }
+
+    .alert-important {
+      background: var(--purple-subtle);
+      border-color: var(--purple);
+    }
+    .alert-important .github-alert-title { color: var(--purple); }
+
+    .alert-warning {
+      background: var(--warning-subtle);
+      border-color: var(--warning);
+    }
+    .alert-warning .github-alert-title { color: var(--warning); }
+
+    .alert-caution {
+      background: var(--danger-subtle);
+      border-color: var(--danger);
+    }
+    .alert-caution .github-alert-title { color: var(--danger); }
+
+    /* Unordered lists */
+    .markdown-body ul:not(.contains-task-list) {
+      list-style: none;
+      padding-left: 1.5em;
+    }
+
+    .markdown-body ul:not(.contains-task-list) > li {
+      position: relative;
+      padding-left: 4px;
+      margin-bottom: 6px;
+    }
+
+    .markdown-body ul:not(.contains-task-list) > li::before {
+      content: "";
+      position: absolute;
+      left: -1.2em;
+      top: 0.6em;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.8;
+    }
+
+    .markdown-body ul:not(.contains-task-list) > li > ul > li::before {
+      background: var(--purple);
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      transform: rotate(45deg);
+      opacity: 0.7;
+    }
+
+    .markdown-body ul:not(.contains-task-list) > li > ul > li > ul > li::before {
+      background: var(--text-muted);
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      opacity: 0.5;
+    }
+
+    /* Ordered lists */
+    .markdown-body ol {
+      list-style: none;
+      padding-left: 1.5em;
+      counter-reset: list-counter;
+    }
+
+    .markdown-body ol > li {
+      position: relative;
+      padding-left: 4px;
+      margin-bottom: 6px;
+      counter-increment: list-counter;
+    }
+
+    .markdown-body ol > li::before {
+      content: counter(list-counter);
+      position: absolute;
+      left: -1.6em;
+      top: 0.15em;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent-subtle);
+      color: var(--accent);
+      font-size: 0.75em;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    /* Tables */
+    .markdown-body table {
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+      margin: 16px 0;
+      font-size: 14px;
+    }
+
+    .markdown-body table thead {
+      background: var(--table-head-bg);
+    }
+
+    .markdown-body table th {
+      background: var(--table-header-bg);
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 2px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .markdown-body table td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--table-row-border);
+      color: var(--text-secondary);
+    }
+
+    .markdown-body table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .markdown-body table tbody tr {
+      transition: background 0.1s;
+    }
+
+    .markdown-body table tbody tr:hover {
+      background: var(--table-row-hover);
+    }
+
+    .markdown-body table code {
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--inline-code-bg);
+    }
+
+    /* Responsive table wrapper */
+    .table-wrapper {
+      overflow-x: auto;
+      margin: 16px 0;
+      border-radius: 8px;
+    }
+
+    /* Horizontal rule */
+    .markdown-body hr {
+      border: none;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--border), transparent);
+      margin: 32px 0;
+    }
+
+    /* Links */
+    .markdown-body a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.15s;
+    }
+
+    .markdown-body a:hover {
+      border-bottom-color: var(--accent);
+    }
+
+    /* Inline code */
+    .markdown-body code:not(pre code) {
+      background: var(--inline-code-bg);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 0.9em;
+    }
+
+    /* Images */
+    .markdown-body img {
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      max-width: 100%;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 4px; }
+    ::-webkit-scrollbar-track { background: var(--scroll-track); }
+
+    /* Expand all / collapse all button */
+    .toggle-all-btn,
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    .toggle-all-btn:hover,
+    .theme-toggle-btn:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-subtle);
+    }
+
+    /* Mermaid diagrams */
+    .mermaid-container {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      margin: 16px 0;
+      overflow: hidden;
+      min-height: 80px;
+    }
+
+    .mermaid-container .mermaid {
+      padding: 24px;
+      text-align: center;
+      overflow: auto;
+      transition: transform 0.15s ease;
+      transform-origin: top center;
+    }
+
+    .mermaid-zoom-controls {
+      position: sticky;
+      top: 8px;
+      float: right;
+      margin: 8px 8px 0 0;
+      display: flex;
+      gap: 4px;
+      z-index: 5;
+    }
+
+    .mermaid-zoom-btn {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 600;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .mermaid-zoom-btn:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Print styles */
+    @media print {
+      .page-header { display: none; }
+      .toc-sidebar { display: none; }
+      .page-layout { grid-template-columns: 1fr; }
+      .collapsible-section { border: none; box-shadow: none; }
+      .collapsible-section[open] summary { border-bottom: 1px solid #ddd; }
+      details { open: true; }
+      .code-copy-btn { display: none; }
+      .toggle-all-btn { display: none; }
+      .theme-toggle-btn { display: none; }
+      .toc-show-btn { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <div class="page-header-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M2 1.75C2 .784 2.784 0 3.75 0h8.5C13.216 0 14 .784 14 1.75v12.5A1.75 1.75 0 0 1 12.25 16h-8.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25V1.75a.25.25 0 0 0-.25-.25ZM4.5 3.25a.75.75 0 0 1 .75-.75h5.5a.75.75 0 0 1 0 1.5h-5.5a.75.75 0 0 1-.75-.75Zm.75 2.25a.75.75 0 0 0 0 1.5h5.5a.75.75 0 0 0 0-1.5Zm0 3a.75.75 0 0 0 0 1.5h3.5a.75.75 0 0 0 0-1.5Z"/></svg>
+    </div>
+    <span class="page-header-title">LLM/AI Application Design Patterns</span>
+    <span class="page-header-meta">
+      <button class="theme-toggle-btn" onclick="toggleTheme()" id="themeToggleBtn" title="Toggle color theme">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <span>Dark mode</span>
+      </button>
+      <button class="toggle-all-btn" onclick="toggleAllSections()" id="toggleAllBtn">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        <span>Expand all</span>
+      </button>
+    </span>
+  </header>
+
+  <button class="toc-show-btn" id="tocShowBtn" onclick="toggleToc()" title="Show table of contents">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg>
+  </button>
+
+  <div class="page-layout">
+    <nav class="toc-sidebar" id="tocSidebar">
+      <div class="toc-header">
+        <span class="toc-title">On this page</span>
+        <button class="toc-collapse-btn" onclick="toggleToc()" title="Hide table of contents">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+      </div>
+      <ul class="toc-list" id="tocList"></ul>
+    </nav>
+
+    <main class="page-container">
+      <article class="markdown-body">
+        <h1 id="llm%2Fai-application-design-patterns" tabindex="-1">LLM/AI Application Design Patterns</h1>
+<details class="collapsible-section" id="executive-summary">
+<summary>Executive Summary</summary>
+
+<p>This report presents a practical catalog of design patterns for building reliable, scalable, and cost-effective LLM applications. It covers direct LLM chat, retrieval-augmented generation (RAG), advanced retrieval, prompt pipelines, tool-using and code-generating agents, self-reflection, multi-agent orchestration, summarization, and multimodal systems. The central recommendation is to begin with the simplest architecture that satisfies the use case—typically direct prompting or basic RAG—and introduce agents, multi-stage retrieval, or multi-agent coordination only when measurable requirements justify the added cost and complexity.</p>
+<p>Key conclusions:</p>
+<ul>
+<li>Use <strong>RAG</strong> when responses must be grounded in current, private, or domain-specific information; add hybrid search, reranking, or iterative retrieval only for demonstrated retrieval gaps.</li>
+<li>Use <strong>tool-calling or ReAct agents</strong> for adaptive workflows involving external systems, and <strong>CodeAct</strong> for computation-heavy or data-processing tasks, with strict validation and sandboxing.</li>
+<li>Reserve <strong>self-reflection and multi-agent patterns</strong> for high-value or complex tasks where improved quality or parallel specialization outweighs extra latency, cost, and orchestration risk.</li>
+<li>Build <strong>evaluation, observability, and CI/CD</strong> into the system from the start, tracking retrieval quality, factuality, task success, latency, errors, and cost per request.</li>
+<li>Apply <strong>security by design</strong> through least-privilege tool access, prompt-injection defenses, content controls, data protection, audit logging, and human review for high-risk domains.</li>
+<li>Control cost and performance through smaller-model routing, concise prompts, caching, bounded retrieval context, asynchronous or parallel execution, and deployment choices matched to workload and privacy needs.</li>
+</ul>
+<p>Overall, architecture decisions should be driven by empirical trade-offs among quality, reliability, latency, cost, security, and team capability rather than by pattern complexity alone.</p>
+</details>
+<details class="collapsible-section" id="pattern-catalog">
+<summary>Pattern Catalog</summary>
+
+<h3 id="1.-basic-llm-chat-query" tabindex="-1">1. Basic LLM Chat Query</h3>
+<p><strong>Intent:</strong> Simple question-answering or chat with no external tools.<br>
+<strong>Context:</strong> Useful for general questions or creative tasks where the LLM’s internal knowledge suffices. Example: a chatbot answering FAQs from pretraining knowledge or user input context.<br>
+<strong>Structure/Flow:</strong> A single prompt (possibly with conversation history) is sent to the LLM, which returns a response. No retrieval or tool calls.<br>
+<strong>Sequence Diagram:</strong></p>
+<pre><code class="language-mermaid">sequenceDiagram
+  participant User
+  participant LLM
+  User -&gt;&gt; LLM: Send prompt
+  LLM --&gt;&gt; User: Return answer
+</code></pre>
+<p><strong>Component Diagram:</strong></p>
+<pre><code class="language-mermaid">graph LR
+  User[User] --&gt; LLMService[LLM Service]
+  LLMService --&gt; User
+</code></pre>
+<p><strong>Code Snippet (pseudocode):</strong></p>
+<pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#D73A49">def</span><span style="color:#6F42C1"> answer_query</span><span style="color:#24292E">(user_input):</span></span>
+<span class="line"><span style="color:#24292E">    prompt </span><span style="color:#D73A49">=</span><span style="color:#D73A49"> f</span><span style="color:#032F62">"Q: </span><span style="color:#005CC5">{</span><span style="color:#24292E">user_input</span><span style="color:#005CC5">}\n</span><span style="color:#032F62">A:"</span></span>
+<span class="line"><span style="color:#24292E">    response </span><span style="color:#D73A49">=</span><span style="color:#005CC5"> LLM</span><span style="color:#24292E">.call(prompt)</span></span>
+<span class="line"><span style="color:#D73A49">    return</span><span style="color:#24292E"> response.text</span></span>
+<span class="line"></span></code></pre>
+<p><strong>Examples:</strong> ChatGPT, Claude, Bard used in their simplest mode (no retrieval). Many <strong>LangChain/LlamaIndex</strong> examples start with this baseline.<br>
+<strong>Pros:</strong> Very low complexity, easy to implement; cost is only API/model call.<br>
+<strong>Cons:</strong> Prone to hallucinations and outdated info (no up-to-date knowledge); quality limited by model training and prompt quality.<br>
+<strong>Scale:</strong> Works at any scale but expensive for high volume (API costs accumulate). Caching repeated queries can mitigate cost/latency.<br>
+<strong>Security/Privacy:</strong> User data is sent to model provider (if using API). Filter inputs/outputs for disallowed content (prompt injection).<br>
+<strong>Cost/Performance:</strong> Simple, but LLM token cost and latency apply. Larger models give better answers but cost more; smaller models cost less but may underperform.</p>
+<h3 id="2.-retrieval-augmented-generation-(rag)" tabindex="-1">2. Retrieval-Augmented Generation (RAG)</h3>
+<p><strong>Intent:</strong> Ground LLM responses on up-to-date or domain-specific data.<br>
+<strong>Context:</strong> When you have a corpus (documents, FAQ, codebase) and want the model to answer queries using that info. Common in customer support bots, enterprise assistants.<br>
+<strong>Structure/Flow:</strong> The user query is embedded and used to retrieve similar documents or text chunks from a vector database. Retrieved content is assembled into a prompt (with the original query) and sent to the LLM. Optionally, the LLM is asked to cite sources or return evidence.<br>
+<strong>Sequence Diagram:</strong></p>
+<pre><code class="language-mermaid">sequenceDiagram
+  participant User
+  participant EmbedSvc as EmbeddingService
+  participant VectorDB
+  participant LLM
+  User -&gt;&gt; EmbedSvc: Request embedding for query
+  EmbedSvc --&gt;&gt; VectorDB: Query top-k similar chunks
+  VectorDB --&gt;&gt; LLM: Return retrieved content
+  LLM --&gt;&gt; User: Generate answer using retrieved context
+</code></pre>
+<p><strong>Component Diagram:</strong></p>
+<pre><code class="language-mermaid">graph LR
+  User[User] --&gt; Query["User Query"]
+  Query --&gt;|embed| EmbedService[Embed Service]
+  EmbedService --&gt; VectorDB[Vector Database]
+  VectorDB --&gt;|retrieved text| LLM[LLM Model]
+  LLM --&gt;|response| User
+</code></pre>
+<p><strong>Code/Pseudocode:</strong></p>
+<pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">embedding </span><span style="color:#D73A49">=</span><span style="color:#24292E"> EmbedModel.encode(user_query)</span></span>
+<span class="line"><span style="color:#24292E">docs </span><span style="color:#D73A49">=</span><span style="color:#24292E"> VectorDB.search(embedding, </span><span style="color:#E36209">top_k</span><span style="color:#D73A49">=</span><span style="color:#005CC5">5</span><span style="color:#24292E">)</span></span>
+<span class="line"><span style="color:#24292E">prompt </span><span style="color:#D73A49">=</span><span style="color:#24292E"> combine(user_query, docs)  </span><span style="color:#6A737D"># e.g. concatenate question + retrieved texts</span></span>
+<span class="line"><span style="color:#24292E">answer </span><span style="color:#D73A49">=</span><span style="color:#005CC5"> LLM</span><span style="color:#24292E">.call(prompt)</span></span>
+<span class="line"><span style="color:#D73A49">return</span><span style="color:#24292E"> answer</span></span>
+<span class="line"></span></code></pre>
+<p><strong>Examples:</strong> HuggingFace RAG demos, <strong>LangChain</strong> and <strong>LlamaIndex</strong> retrieval chains, AWS Bedrock Retrieval, Azure Cognitive Search + OpenAI. NVIDIA’s RAG Blueprint uses NeMo Retriever. Many GitHub repos (e.g. <code>mistralai/finetune-example</code>) illustrate simple RAG pipelines.<br>
+<strong>Pros:</strong> Improves factuality and accuracy by grounding answers; reduces hallucination risk; can update knowledge without retraining by adding new docs.<br>
+<strong>Cons:</strong> More complex: requires an index and embedding service; latency includes embedding and search time; cost adds vector DB and embedding API calls. Quality depends on retrieval: if relevant docs are missing or low-quality, output suffers. Basic RAG may fail on multi-hop or poorly phrased queries.<br>
+<strong>Scalability:</strong> Handles large corpora by scaling the vector store. Retrieval time grows with data size; tune index (HNSW/IVF) and sharding for large scales.<br>
+<strong>Security/Privacy:</strong> Data is stored in DB; ensure proper encryption and access control. If using third-party LLMs, data passing through them must be secured.<br>
+<strong>Cost/Performance Trade-offs:</strong> Major costs are LLM tokens and embedding queries. Use smaller models for simple queries; limit retrieval size. <strong>Cache</strong> common embeddings/queries to cut load. Monitor and optimize latency by profiling each stage. Use efficient ANN algorithms (HNSW, IVF) tuned for recall vs speed.</p>
+<h3 id="3.-advanced-rag-variants" tabindex="-1">3. Advanced RAG Variants</h3>
+<p><strong>Intent:</strong> Handle complex queries requiring multi-step reasoning or combining info from many sources.<br>
+<strong>Context:</strong> Situations where <strong>Basic RAG</strong> falls short (e.g. technical support troubleshooting, research queries).<br>
+<strong>Patterns:</strong></p>
+<ul>
+<li><strong>Query Reformulation:</strong> Expand or rephrase the query before retrieval (e.g. via an LLM) to improve recall.</li>
+<li><strong>Reranking:</strong> Use a cross-encoder model to rerank retrieved results for precision.</li>
+<li><strong>Multi-Stage Retrieval:</strong> Iteratively retrieve and refine: after initial answer, identify missing facts and query again (Agentic RAG). For example, first retrieve general context, let LLM identify gaps, then retrieve specific details.</li>
+<li><strong>Hybrid Search:</strong> Combine dense (semantic) and sparse (keyword) search. Route query based on type (e.g. keyword queries go to BM25, conceptual to embedding).<br>
+<strong>Mermaid Diagrams:</strong> These use similar components to RAG but may add a “Reranker” or “Refiner” stage. For brevity we omit extra diagrams here; the basic RAG diagrams extend with additional loops or modules as needed.<br>
+<strong>Example Implementation:</strong> LangChain’s <a href="https://huggingface.co/langchain/langchain-langchain/mrkl">MRKL system</a> that uses tools for knowledge lookups; Google’s AI Platform supports “vector + keyword” hybrid indices; LangGraph’s “retrieval action” agents.<br>
+<strong>Pros:</strong> Increases accuracy on hard queries; supports large or multi-part queries; can simulate reasoning chains.<br>
+<strong>Cons:</strong> More components =&gt; higher latency and cost. Each stage (rephrase, rerank, second retrieval) adds to complexity.<br>
+<strong>Cost/Perf:</strong> Trade recall vs precision tunably. Use caching and parallel retrieval to mitigate latency. As [24] notes, multi-stage RAG is “valuable for complex analytical questions” but must be balanced against cost. Monitor query/prompt split times for bottlenecks.</li>
+</ul>
+<h3 id="4.-prompt-chaining-%26-pipeline-patterns" tabindex="-1">4. Prompt Chaining &amp; Pipeline Patterns</h3>
+<p><strong>Intent:</strong> Break a complex task into sequential subtasks (e.g. analysis → draft → critique) for better control and modularity.<br>
+<strong>Context:</strong> Tasks like document generation, data analysis, or multi-part Q&amp;A where one prompt may not suffice.<br>
+<strong>Structure/Flow:</strong> Design a sequence of prompts where each step uses the output of the previous. For example, <strong>“Research → Write → Revise”</strong> stages. This can be linear or tree-structured (e.g. explore multiple options and select best).<br>
+<strong>Example (Sequence Diagram):</strong></p>
+<pre><code class="language-mermaid">sequenceDiagram
+  participant User
+  participant LLM
+  User -&gt;&gt; LLM: "Research topic X"
+  LLM --&gt;&gt; User: Returns research notes
+  User -&gt;&gt; LLM: "Draft article using notes"
+  LLM --&gt;&gt; User: Returns draft
+  User -&gt;&gt; LLM: "Critique and revise draft"
+  LLM --&gt;&gt; User: Returns final text
+</code></pre>
+<p><strong>Code Snippet:</strong> (Python-like pseudocode)</p>
+<pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">notes </span><span style="color:#D73A49">=</span><span style="color:#005CC5"> LLM</span><span style="color:#24292E">.call(</span><span style="color:#032F62">"Research: "</span><span style="color:#D73A49"> +</span><span style="color:#24292E"> topic)</span></span>
+<span class="line"><span style="color:#24292E">draft </span><span style="color:#D73A49">=</span><span style="color:#005CC5"> LLM</span><span style="color:#24292E">.call(</span><span style="color:#032F62">"Write a summary using:</span><span style="color:#005CC5">\n</span><span style="color:#032F62">"</span><span style="color:#D73A49"> +</span><span style="color:#24292E"> notes)</span></span>
+<span class="line"><span style="color:#24292E">final </span><span style="color:#D73A49">=</span><span style="color:#005CC5"> LLM</span><span style="color:#24292E">.call(</span><span style="color:#032F62">"Critique and improve the following:</span><span style="color:#005CC5">\n</span><span style="color:#032F62">"</span><span style="color:#D73A49"> +</span><span style="color:#24292E"> draft)</span></span>
+<span class="line"></span></code></pre>
+<p><strong>Tools:</strong> Frameworks like <strong>LangChain’s Chains</strong> or <strong>PromptFlow</strong> support chaining.<br>
+<strong>Pros:</strong> Modular (tune each step); can catch errors earlier; often yields higher accuracy (one study found up to ~15% accuracy gain vs monolithic prompts). Debugging is easier per step.<br>
+<strong>Cons:</strong> Increased API calls (so cost/latency are multiplied). Requires developer effort to design subprompts. Errors can propagate (bad first step ruins later ones).<br>
+<strong>Security/Privacy:</strong> Each intermediate output is potentially sensitive or toxic, so filter at each step.<br>
+<strong>Cost/Perf:</strong> More calls → higher latency and token usage. Use local cache or skip steps if not needed. Limit chain length when under strict latency.</p>
+<h3 id="5.-agentic-(tool-using)-patterns" tabindex="-1">5. Agentic (Tool-Using) Patterns</h3>
+<h4 id="5a.-react-(reason%2Bact)-agent" tabindex="-1">5a. ReAct (Reason+Act) Agent</h4>
+<p><strong>Intent:</strong> Solve tasks by interleaving LLM reasoning (“Thought”) with concrete actions (tool calls).<br>
+<strong>Context:</strong> Complex tasks requiring external computation or knowledge, e.g. math (calculator), searching, API calls (weather, database queries).<br>
+<strong>Structure/Flow:</strong> The agent prompt is structured with “Thought:” and “Action:”. The LLM outputs a thought and an action (tool name + args). The system runs the action using a tool/plugin, obtains an observation, appends it to context, and continues until a solution. This is the ReAct pattern.<br>
+<strong>Sequence Diagram:</strong></p>
+<pre><code class="language-mermaid">sequenceDiagram
+  participant Agent as LLM-Agent
+  participant Tool
+  Agent -&gt;&gt; Agent: "Thought: &lt;analyzing...&gt;\nAction: SEARCH('X')"
+  Agent -&gt;&gt; Tool: SEARCH("X")
+  Tool --&gt;&gt; Agent: Returns observation
+  Agent -&gt;&gt; Agent: Update memory with observation
+  Agent -&gt;&gt; Agent: Next Thought/Action...
+</code></pre>
+<p><strong>Component Diagram:</strong></p>
+<pre><code class="language-mermaid">graph TB
+  User[User Input] --&gt; Agent[LLM Agent]
+  Agent --&gt; Tools[External Tools/APIs]
+  Tools --&gt; Agent
+  Agent --&gt; Knowledge[Memory/Knowledge]
+  Knowledge --&gt; Agent
+  Agent --&gt; User
+</code></pre>
+<p><strong>Pseudocode:</strong></p>
+<pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#24292E">context </span><span style="color:#D73A49">=</span><span style="color:#24292E"> []</span></span>
+<span class="line"><span style="color:#D73A49">while</span><span style="color:#D73A49"> not</span><span style="color:#24292E"> done:</span></span>
+<span class="line"><span style="color:#24292E">    prompt </span><span style="color:#D73A49">=</span><span style="color:#24292E"> build_prompt(user_query, context)</span></span>
+<span class="line"><span style="color:#24292E">    output </span><span style="color:#D73A49">=</span><span style="color:#005CC5"> LLM</span><span style="color:#24292E">.call(prompt)</span></span>
+<span class="line"><span style="color:#24292E">    thought, action </span><span style="color:#D73A49">=</span><span style="color:#24292E"> parse(output)</span></span>
+<span class="line"><span style="color:#24292E">    result </span><span style="color:#D73A49">=</span><span style="color:#24292E"> call_tool(action, </span><span style="color:#E36209">knowledge</span><span style="color:#D73A49">=</span><span style="color:#24292E">context)</span></span>
+<span class="line"><span style="color:#24292E">    context.append(</span><span style="color:#D73A49">f</span><span style="color:#032F62">"Observation: </span><span style="color:#005CC5">{</span><span style="color:#24292E">result</span><span style="color:#005CC5">}</span><span style="color:#032F62">"</span><span style="color:#24292E">)</span></span>
+<span class="line"><span style="color:#6A737D"># final answer</span></span>
+<span class="line"></span></code></pre>
+<p><strong>Examples:</strong> The ReAct framework was first described by Yao et al.; NVIDIA’s blog covers it. OpenAI’s tool-using agents (e.g. with function calling) implement similar patterns. LangChain’s <code>AgentExecutor</code> and Microsoft’s Semantic Kernel (Skills) support ReAct loops.<br>
+<strong>Pros:</strong> Leverages LLM reasoning plus exact tools for accuracy. Can transparently cite steps. Useful in domains like math, planning, data lookup.<br>
+<strong>Cons:</strong> More complex orchestration. Risk of loops (LLM repeating) or failure if tools misbehave. Hard to test end-to-end.<br>
+<strong>Scale:</strong> Each agent step incurs LLM + tool latency. Optimize by parallelizing independent steps (see next pattern). Tools need to scale (APIs may have rate limits).<br>
+<strong>Security:</strong> Tool inputs must be sanitized; actions are code/queries, so guard against malicious inputs. Limit and validate tool outputs.<br>
+<strong>Cost:</strong> Potentially high (multiple LLM calls per request). Cache tool results when possible. Use simpler models for intermediate reasoning if feasible.</p>
+<h4 id="5b.-code-generating-agent-(codeact)" tabindex="-1">5b. Code-Generating Agent (CodeAct)</h4>
+<p><strong>Intent:</strong> Solve tasks by having the LLM generate and execute code (e.g. Python) to compute or fetch answers.<br>
+<strong>Context:</strong> Data analysis, aggregation, or any task naturally expressed as code (e.g. use pandas for CSV, use Python REPL for math).<br>
+<strong>Structure/Flow:</strong> The LLM is prompted to write code (often as an “action”). The system runs this code in a sandbox (with necessary libraries), captures the output, and returns it to the LLM if needed. This reduces back-and-forth reasoning to a single code execution step.<br>
+<strong>Sequence Diagram:</strong></p>
+<pre><code class="language-mermaid">sequenceDiagram
+  participant Agent as Code-Agent
+  participant Executor as PythonREPL
+  Agent -&gt;&gt; Executor: """write Python code to solve X"""
+  Executor --&gt;&gt; Agent: Return output/result
+  Agent -&gt;&gt; Agent: (Maybe further prompts or finalize)
+</code></pre>
+<p><strong>Component Diagram:</strong></p>
+<pre><code class="language-mermaid">graph LR
+  User[User Input] --&gt; Agent[LLM Agent (code)]
+  Agent --&gt; CodeExec[Code Execution Env]
+  CodeExec --&gt; Agent
+  Agent --&gt; User
+</code></pre>
+<p><strong>Pseudocode:</strong></p>
+<pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># System: run code safely, capture output</span></span>
+<span class="line"><span style="color:#24292E">code </span><span style="color:#D73A49">=</span><span style="color:#005CC5"> LLM</span><span style="color:#24292E">.call(</span><span style="color:#032F62">"Generate Python code for: "</span><span style="color:#D73A49"> +</span><span style="color:#24292E"> task)</span></span>
+<span class="line"><span style="color:#24292E">result </span><span style="color:#D73A49">=</span><span style="color:#24292E"> safe_execute(code)</span></span>
+<span class="line"><span style="color:#24292E">final_answer </span><span style="color:#D73A49">=</span><span style="color:#005CC5"> LLM</span><span style="color:#24292E">.call(</span><span style="color:#032F62">"Interpret result:</span><span style="color:#005CC5">\n</span><span style="color:#032F62">"</span><span style="color:#D73A49"> +</span><span style="color:#24292E"> result)</span></span>
+<span class="line"></span></code></pre>
+<p><strong>Examples:</strong> LangChain’s <code>CodeAgent</code>; the Code Interpreter feature in ChatGPT; projects like Auto-GPT (generates and runs code).<br>
+<strong>Pros:</strong> Offloads logic to actual code, reducing errors. Combines LLM flexibility with precise computation.<br>
+<strong>Cons:</strong> Risk of code errors or malicious code; managing execution environment is complex (dependencies, security). Debugging agent is difficult.<br>
+<strong>Safety:</strong> Strict sandboxing (no file/network unless allowed). Time/resource limits.<br>
+<strong>Cost:</strong> Fewer LLM rounds if code solves in one go, but still at least two calls (generate code, interpret output). Tools like vector DB or APIs can still be used within code.</p>
+<h4 id="5c.-self-reflection-%2F-critique-loop" tabindex="-1">5c. Self-Reflection / Critique Loop</h4>
+<p><strong>Intent:</strong> Improve response quality by having the model critique and refine its own output.<br>
+<strong>Context:</strong> High-stakes content generation (legal, medical, technical docs) where accuracy is critical.<br>
+<strong>Structure:</strong> After the LLM generates an answer, it is asked to <strong>reflect</strong>: e.g. “Check the above answer for errors or missing info.” The LLM then revises its answer. This can be repeated (multi-pass) or with multiple agents (ensemble voting).<br>
+<strong>Example:</strong> LangChain’s <code>ReAct</code> chain with an extra “review” step, or dedicated “reflect” prompts. The Qwen-2 model introduced <strong>Reflexion</strong> (chain of reflection steps).<br>
+<strong>Pros:</strong> Catches mistakes, produces more robust answers. With high quality often at expense of extra tokens/calls.<br>
+<strong>Cons:</strong> Risk of the model reinforcing mistakes if not prompted carefully. Adds latency.<br>
+<strong>Implementation:</strong></p>
+<pre><code class="language-mermaid">sequenceDiagram
+  participant Agent
+  participant LLM
+  User -&gt;&gt; Agent: Task
+  Agent -&gt;&gt; LLM: Generate initial answer
+  LLM --&gt;&gt; Agent: answer
+  Agent -&gt;&gt; LLM: Critique and refine answer
+  LLM --&gt;&gt; Agent: final answer
+  Agent -&gt;&gt; User: final answer
+</code></pre>
+<p>Use-case code is similar to Prompt Chaining.</p>
+<h3 id="6.-multi-agent-orchestration" tabindex="-1">6. Multi-Agent Orchestration</h3>
+<p><strong>Intent:</strong> Coordinate multiple specialized agents to solve complex, long-horizon tasks.<br>
+<strong>Context:</strong> Large projects that decompose naturally (e.g. research project, customer support with different experts, multi-step workflows).<br>
+<strong>Structure:</strong> A <em>meta-agent</em> or <strong>orchestrator</strong> takes the user’s high-level goal and assigns subtasks to specialized agents (which may themselves be ReAct or RAG agents). Results are then aggregated. Communication may follow a publish/subscribe or blackboard model.<br>
+<strong>Sequence Diagram:</strong></p>
+<pre><code class="language-mermaid">sequenceDiagram
+  participant User
+  participant Orchestrator
+  participant AgentA
+  participant AgentB
+  participant Aggregator
+  User -&gt;&gt; Orchestrator: Describe complex goal
+  Orchestrator -&gt;&gt; AgentA: Subtask 1 (e.g. gather facts)
+  Orchestrator -&gt;&gt; AgentB: Subtask 2 (e.g. generate report)
+  AgentA --&gt;&gt; Aggregator: Findings
+  AgentB --&gt;&gt; Aggregator: Draft
+  Aggregator -&gt;&gt; User: Combined final output
+</code></pre>
+<p><strong>Component Diagram:</strong></p>
+<pre><code class="language-mermaid">graph LR
+  User[User] --&gt; Orchestrator[Orchestrator Agent]
+  Orchestrator --&gt; AgentA[Specialized Agent A]
+  Orchestrator --&gt; AgentB[Specialized Agent B]
+  AgentA --&gt; Aggregator[Aggregator Agent]
+  AgentB --&gt; Aggregator
+  Aggregator --&gt; User
+</code></pre>
+<p><strong>Examples:</strong> Google’s multi-agent AI research (AlphaCode-style ensembles), DeepMind’s Project SALIENCE, <strong>CrewAI</strong> or <strong>LangGraph</strong> orchestrations. Hugging Face/AutoGPT style frameworks let you spin up multiple agents with roles.<br>
+<strong>Pros:</strong> Scalability and specialization. Parallelizes work. Mimics human team approach. Very flexible.<br>
+<strong>Cons:</strong> Very complex to build and test. Risk of coordination failures (deadlocks, inconsistent states). Overhead of passing context between agents.<br>
+<strong>Team/Scale:</strong> Suited to large teams or systems where tasks are easily partitioned. Each agent can be developed/tested independently.<br>
+<strong>Trade-offs:</strong> Overhead is high; only use when single-agent approaches fail. Communication protocols and shared memory (vector stores, etc.) are needed.</p>
+<h3 id="7.-summarization-pipeline" tabindex="-1">7. Summarization Pipeline</h3>
+<p><strong>Intent:</strong> Condense long documents or sets of documents into a summary.<br>
+<strong>Context:</strong> Summarizing research papers, meeting transcripts, or multiple related documents.<br>
+<strong>Structure/Flow:</strong> Usually a RAG-like pipeline: break documents into chunks, retrieve or sequentially process them, and have an LLM generate a summary. Often done in two stages: <em>extractive</em> (prune to key sentences) and <em>abstractive</em> (LLM rewrite).<br>
+<strong>Sequence Diagram:</strong></p>
+<pre><code class="language-mermaid">sequenceDiagram
+  participant User
+  participant DocStore
+  participant Summarizer
+  User -&gt;&gt; DocStore: Provide/Select documents
+  DocStore --&gt;&gt; Summarizer: Send concatenated content (possibly chunked)
+  Summarizer --&gt;&gt; User: Return summary
+</code></pre>
+<p><strong>Component Diagram:</strong></p>
+<pre><code class="language-mermaid">graph TB
+  User[User] --&gt; DocumentStore[Document Store]
+  DocumentStore --&gt;|docs| Summarizer[LLM Summarizer]
+  Summarizer --&gt;|summary| User
+</code></pre>
+<p><strong>Example:</strong> Many tools (e.g. <strong>OpenAI Evals</strong> sample repos) show summarization. LangChain’s <code>MapReduceChain</code> or <code>TextSplitter</code> classes implement this. AI21’s Jurasic, Cohere, and open models (e.g. PEGASUS) are tuned for summarization.<br>
+<strong>Pros:</strong> Focused accuracy on distilling content. Can handle longer input by chunking. Use of specialized summarization LMs or prompt templates (e.g. “TL;DR”) can improve results.<br>
+<strong>Cons:</strong> Two-pass pipeline (extract then abstract) can be complex. May lose nuance. Hallucinations still possible; always verify key facts.<br>
+<strong>Chunking:</strong> Use semantic splits and possibly overlapping chunks to preserve coherence.<br>
+<strong>Evaluation:</strong> Use ROUGE, BERTScore for automatic eval, plus human assessment (content coverage, faithfulness).<br>
+<strong>Scalability:</strong> Scale by parallelizing chunk summarization (map-reduce style) and merging results.</p>
+<h3 id="8.-multimodal-apps-(text%2Bvision%2C-etc.)" tabindex="-1">8. Multimodal Apps (Text+Vision, etc.)</h3>
+<p><strong>Intent:</strong> Combine LLMs with other modalities (images, audio).<br>
+<strong>Context:</strong> Image-captioning + reasoning (e.g. a bot that looks at charts and explains them); PDF/Q&amp;A; voice assistants.<br>
+<strong>Patterns:</strong> Pipelines where an image is captioned by a vision model and the caption plus query is sent to LLM. Or vision+LLM end-to-end (some Gemini/ChatGPT-4o do this natively). For audio, use speech-to-text then LLM.<br>
+<strong>Example:</strong> Systems like <strong>GPT-4 Vision</strong>, Google’s <strong>PaLM 2 multimodal</strong>, or open-source combos (CLIP + LLM).<br>
+<strong>Diagram:</strong> Similar to RAG but with a “Vision” or “Audio” preprocessing component.<br>
+<strong>Challenges:</strong> Ensuring contextual alignment; large bandwidth (images).<br>
+<strong>Note:</strong> We omit detailed diagrams due to space but such apps are essentially chained ML services with LLM as final reasoning.</p>
+<hr>
+</details>
+<details class="collapsible-section" id="pattern-selection-guidance">
+<summary>Pattern Selection Guidance</summary>
+
+<p>Choosing the right pattern depends on the <strong>use case, scale, and team capabilities</strong>:</p>
+<ul>
+<li><strong>Chatbots &amp; FAQ:</strong> If answers are largely general or known facts, start with a <strong>Basic LLM</strong> or a <strong>RAG</strong> bot (if specific corpus exists). RAG is recommended for domain-specific Q&amp;A.</li>
+<li><strong>Retrieval-Intensive Apps:</strong> Use <strong>RAG</strong> or <strong>Advanced RAG</strong>. For simple retrieval Q&amp;A, Basic RAG may suffice; for complex queries, consider multi-stage RAG or hybrid search.</li>
+<li><strong>Analytic/Scripting Tasks:</strong> Use <strong>CodeAct</strong> or <strong>ReAct</strong>. For example, a “GPT-assisted data pipeline” tool: have LLM generate code to process data (CodeAct).</li>
+<li><strong>Tool Integration:</strong> If task requires calling external APIs (weather, database), use a <strong>ReAct agent</strong> pattern.</li>
+<li><strong>Summarization:</strong> Use a <strong>Multi-pass summarizer</strong> (RAG or pipeline) with extraction + LLM rewrite.</li>
+<li><strong>Multi-user Workflows:</strong> Multi-turn dialogues with memory use a chat pattern with a <strong>conversational memory module</strong> (vector cache of history).</li>
+<li><strong>Multi-Agent Systems:</strong> Reserve for complex projects needing parallel tasks. Requires significant orchestration.</li>
+<li><strong>Team Size/Skill:</strong> Small teams or prototypes should favor managed services (APIs, RAG notebooks) and simple patterns. Larger teams can build complex architectures (multi-agent, custom vector search) and invest in observability.</li>
+<li><strong>Scale Considerations:</strong> High load/apps with strict latency should use aggressive caching, model routing (simple queries→small model, complex→big model), and possibly serverless microservices for horizontal scaling.</li>
+<li><strong>Compliance/Security:</strong> Use on-prem or VPC deployment patterns if data sensitivity is high; enforce “guardrails” pattern (see below).</li>
+</ul>
+<p><strong>Table 1.</strong> <em>Comparison of Major Agentic Patterns</em> (trade-offs):</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Best Suited For</th>
+<th>Latency/Cost</th>
+<th>Reliability</th>
+<th>Complexity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ReAct (Tool)</strong></td>
+<td>Adaptive multi-step tasks via tools</td>
+<td>Medium</td>
+<td>High</td>
+<td>Low–Med</td>
+</tr>
+<tr>
+<td><strong>CodeAct (Code)</strong></td>
+<td>Complex logic / data pipelines</td>
+<td>Lower (fewer turns)</td>
+<td>High</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td><strong>Self-Reflection</strong></td>
+<td>High-stakes accuracy (e.g. legal)</td>
+<td>Higher</td>
+<td>Very High</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td><strong>Tool Use Only</strong></td>
+<td>Simple grounded actions</td>
+<td>Low</td>
+<td>Baseline</td>
+<td>Low</td>
+</tr>
+<tr>
+<td><strong>Agentic RAG</strong></td>
+<td>Knowledge-intensive queries</td>
+<td>Medium–High</td>
+<td>High</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td><strong>Multi-Agent</strong></td>
+<td>Specialized parallel long tasks</td>
+<td>Higher</td>
+<td>High</td>
+<td>High</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>(Derived from [17] by Ram Ghadiyaram.)</em></p>
+<p><strong>Table 2.</strong> <em>Vector Database Comparison</em> – features, scale, and usage hints (summarized). Data from benchmarks:</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Vector DB</th>
+<th>Type</th>
+<th>Key Features</th>
+<th>Scale Suitability</th>
+<th>Notes/Pros</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>pgvector</strong></td>
+<td>Open (Postgres)</td>
+<td>SQL integration, basic ANN (HNSW)</td>
+<td>Small (&lt;100k vectors)</td>
+<td>Simple if you already use Postgres</td>
+</tr>
+<tr>
+<td><strong>Pinecone</strong></td>
+<td>Managed, Proprietary</td>
+<td>Serverless, auto-scaling</td>
+<td>Medium (up to 100M+)</td>
+<td>No infra maintenance; no local mode</td>
+</tr>
+<tr>
+<td><strong>Qdrant</strong></td>
+<td>Open</td>
+<td>Rust, HNSW + quantization, payload filtering</td>
+<td>Small→Large (self-host)</td>
+<td>Fast, efficient, full control</td>
+</tr>
+<tr>
+<td><strong>Weaviate</strong></td>
+<td>Open</td>
+<td>GraphQL API, hybrid (BM25+HNSW)</td>
+<td>Small→Large</td>
+<td>Good for hybrid search use-cases</td>
+</tr>
+<tr>
+<td><strong>Milvus</strong></td>
+<td>Open</td>
+<td>Distributed (K8s, MinIO, Kafka), many index types</td>
+<td>Very Large (multi-node)</td>
+<td>For billions of vectors; complex setup</td>
+</tr>
+<tr>
+<td><strong>Chroma</strong></td>
+<td>Open</td>
+<td>In-memory/SQLite, Python/JS focus</td>
+<td>Prototyping (&lt;= millions)</td>
+<td>Very easy to use locally; limited clustering</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>(Best-use hints from community benchmarks [43].)</em></p>
+<p><strong>Table 3.</strong> <em>Deployment Options &amp; Cost Models</em>:</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Deployment Mode</th>
+<th>Example Providers/Tools</th>
+<th>Cost Model</th>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Managed LLM API</strong></td>
+<td>OpenAI, Anthropic, Google AI</td>
+<td>Pay-per-token API (no infra fees)</td>
+<td>No ops, auto-scaled, always up-to-date models</td>
+<td>Vendor lock-in; data sent externally; API limits</td>
+</tr>
+<tr>
+<td><strong>Serverless Functions</strong></td>
+<td>AWS Lambda, GCP Cloud Run</td>
+<td>Pay-per-invocation+GB-sec</td>
+<td>Very easy horizontal scale; integrates with services</td>
+<td>Limited memory/time (large LLMs may not fit); cold starts</td>
+</tr>
+<tr>
+<td><strong>Container/Kubernetes</strong></td>
+<td>AWS SageMaker/EKS, AzureML</td>
+<td>VM/container pricing  + model infra</td>
+<td>Full control; custom models; GPU autoscaling</td>
+<td>Requires ops/DevOps; cost of idle resources</td>
+</tr>
+<tr>
+<td><strong>On-Prem GPU Cluster</strong></td>
+<td>Self-host (DGX, Lambda Labs)</td>
+<td>CapEx + OpEx (HW, power)</td>
+<td>Complete data control; potentially lowest per-token cost at scale</td>
+<td>High upfront cost; maintenance; slower scaling</td>
+</tr>
+<tr>
+<td><strong>Hybrid Cloud</strong></td>
+<td>E.g. burst to cloud</td>
+<td>Mixed (reserved vs usage)</td>
+<td>Flexible scaling; data locality possible</td>
+<td>Complexity of multi-cloud management</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>Notes:</em> Smaller models can run on CPU/Edge (fast serving but limited capability). Cloud functions rarely support GPUs; containers or specialized inference servers (NVIDIA Triton, Hugging Face Inference Endpoints) are used for GPU inference. Cost trade-offs hinge on usage pattern: pay-as-you-go (API/Lambda) is simple but can be expensive at scale, while reserved GPU instances/container clusters have high fixed cost but lower per-inference cost when heavily utilized.</p>
+<hr>
+</details>
+<details class="collapsible-section" id="implementation-templates-%26-diagrams">
+<summary>Implementation Templates &amp; Diagrams</summary>
+
+<p>Mermaid diagrams above illustrate example data flows for key patterns. In practice, implementation uses frameworks (e.g. <strong>LangChain</strong>, <strong>Hugging Face Transformers/RAG</strong>, <strong>Cohere/Weaviate</strong>, <strong>TensorFlow Serving</strong>, <strong>Triton Inference Server</strong>). Developers often start from templates such as:</p>
+<pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6A737D"># Example: Simple RAG handler (pseudo)</span></span>
+<span class="line"><span style="color:#24292E">vector_db </span><span style="color:#D73A49">=</span><span style="color:#24292E"> load_index()</span></span>
+<span class="line"><span style="color:#D73A49">def</span><span style="color:#6F42C1"> handle_query</span><span style="color:#24292E">(user_query):</span></span>
+<span class="line"><span style="color:#24292E">    query_emb </span><span style="color:#D73A49">=</span><span style="color:#24292E"> embed(user_query)</span></span>
+<span class="line"><span style="color:#24292E">    docs </span><span style="color:#D73A49">=</span><span style="color:#24292E"> vector_db.search(query_emb, </span><span style="color:#E36209">top_k</span><span style="color:#D73A49">=</span><span style="color:#005CC5">5</span><span style="color:#24292E">)</span></span>
+<span class="line"><span style="color:#24292E">    prompt </span><span style="color:#D73A49">=</span><span style="color:#D73A49"> f</span><span style="color:#032F62">"Context: </span><span style="color:#005CC5">{</span><span style="color:#032F62">' '</span><span style="color:#24292E">.join(docs)</span><span style="color:#005CC5">}</span><span style="color:#032F62"> Question: </span><span style="color:#005CC5">{</span><span style="color:#24292E">user_query</span><span style="color:#005CC5">}</span><span style="color:#032F62">"</span></span>
+<span class="line"><span style="color:#24292E">    answer </span><span style="color:#D73A49">=</span><span style="color:#005CC5"> LLM</span><span style="color:#24292E">.generate(prompt)</span></span>
+<span class="line"><span style="color:#D73A49">    return</span><span style="color:#24292E"> answer</span></span>
+<span class="line"></span></code></pre>
+<p>Integration with cloud services (e.g. AWS SageMaker JumpStart for LLMs, OpenAI API) often abstracts much plumbing. For multi-step flows, use orchestration tools or async workflows (e.g. AWS Step Functions, Temporal).</p>
+<p><strong>Integration Patterns:</strong> Use <strong>observable pipelines</strong> – each step logs inputs/outputs for debugging. Use API gateways or SQS/kafka for decoupling components. For example, an <strong>AI Gateway</strong> can route requests to LLM, retrieval, or agents based on a classification step (increasing modularity).</p>
+<hr>
+</details>
+<details class="collapsible-section" id="testing%2C-monitoring-%26-ci%2Fcd">
+<summary>Testing, Monitoring &amp; CI/CD</summary>
+
+<p>Standard software practices must be extended for LLM apps. Key aspects include:</p>
+<ul>
+<li><strong>Automated Testing:</strong> Build test suites for prompts and end-to-end behavior. Use frameworks like OpenAI <em>Evals</em> or Hugging Face <em>Evaluate</em> to benchmark outputs. For prompt/unit testing, define input-output pairs and compare generated answers (possibly using semantic similarity metrics). Tools like <em>Promptfoo</em> or <em>LangSmith</em> (LangChain) help define and automate prompt tests and track regressions. Include <em>red-teaming</em> tests for security/hallucination (e.g. known adversarial prompts).</li>
+<li><strong>Continuous Integration (CI):</strong> Integrate prompt and behavior tests into CI pipelines. On model or prompt changes, run automatic sanity checks (e.g. does the answer stay factual on key queries).</li>
+<li><strong>Observability:</strong> Monitor both <strong>system metrics</strong> and <strong>output quality</strong>. Track LLM API latency, 95th/99th percentiles, throughput, error rates. Instrument vector DB query times, caches hit rates, etc. On the output side, monitor retrieval <em>recall@k</em>, <em>precision</em>, embedding similarity score distributions. Use <strong>tracing/logging</strong>: record queries, retrieved docs, and final answers to debug failures. For conversation apps, log full dialog context for replay.</li>
+<li><strong>Human in the Loop:</strong> Regularly audit samples of system output. Use crowdworkers or domain experts to rate accuracy, relevance, and flag biases or hallucinations. This helps catch subtle issues that automated tests miss.</li>
+<li><strong>Alerting:</strong> Set up alerts on anomalies: e.g. sudden drop in similarity scores (model drift), spike in latency or cost.</li>
+<li><strong>A/B Testing:</strong> When changing prompts, tools, or model versions, use A/B tests or shadow deployments to compare performance on live traffic safely.</li>
+<li><strong>Feedback Loops:</strong> Deploy mechanisms for users to flag bad responses, and feed these cases back into testing or fine-tuning pipelines.</li>
+</ul>
+<p>A dedicated LLM monitoring platform (LangChain’s LangSmith, NeuralView, or custom dashboards on DataDog/Prometheus) is highly recommended for production systems.</p>
+<hr>
+</details>
+<details class="collapsible-section" id="prompt-engineering-patterns-%26-testing-frameworks">
+<summary>Prompt Engineering Patterns &amp; Testing Frameworks</summary>
+
+<p><strong>Prompt Patterns:</strong> Beyond simple instructions, common prompt engineering patterns include:</p>
+<ul>
+<li><strong>Chain-of-Thought (CoT):</strong> Encourage the model to “think step by step” in the prompt. CoT can dramatically improve reasoning on math and logic tasks. Zero-shot CoT (adding “Let’s think step by step”) is often effective for very large models.</li>
+<li><strong>Few-shot Examples:</strong> Provide exemplar Q&amp;A pairs. This is especially useful in classification or style tasks.</li>
+<li><strong>Self-Consistency:</strong> Sample multiple reasoning chains and choose the majority answer.</li>
+<li><strong>Tree-of-Thought:</strong> Explore multiple candidate reasoning paths in parallel, then backtrack (see Yao et al. “Tree of Thoughts”).</li>
+<li><strong>Tool-use and Function Calling:</strong> Use JSON/XML schemas in prompts to instruct the model to output structured actions (e.g. OpenAI’s function calling format).</li>
+<li><strong>Safety-in-Prompt:</strong> Add system/system messages or instructions to enforce style or safety (e.g. “Always answer based on provided data”).</li>
+<li><strong>Prompt Chaining:</strong> As described above, break tasks into sequential prompts.</li>
+</ul>
+<p><strong>Prompt-Testing Tools:</strong> To systematically evaluate prompts, use:</p>
+<ul>
+<li><strong>OpenAI Evals:</strong> An open-source framework to write “evals” (unit tests) for LLMs on your tasks (scoring against ground truth).</li>
+<li><strong>LangChain’s LangSmith:</strong> Provides a UI and APIs for trace logging, evaluation, and error analysis of LangChain agents/pipelines.</li>
+<li><strong>PromptFoo/PromptRunner:</strong> Tools to run YAML-based tests on language pipelines.</li>
+<li><strong>Custom Scripts:</strong> Using HF’s <em>evaluate</em> library or writing pytest-style tests that call LLMs and check outputs.</li>
+<li><strong>Human Evaluation:</strong> For generative tasks (summaries, dialogue), human grading (e.g. MTurk, clients) is often needed. Pairwise comparisons can measure relative improvements.</li>
+</ul>
+<p>Evaluate models with metrics suited to your task (BLEU/ROUGE/BERTScore for text-gen, accuracy/F1 for classification, recall@k for retrieval). Also measure user engagement (ratings, follow-ups) as a proxy for quality.</p>
+<hr>
+</details>
+<details class="collapsible-section" id="data-management%2C-retrieval-%26-metrics">
+<summary>Data Management, Retrieval &amp; Metrics</summary>
+
+<p><strong>Document Processing:</strong> Use semantic chunking: split texts at natural boundaries (paragraphs, sections) and use overlapping windows (≈10–20% overlap) to avoid breaking key info. Perform <em>extractive summarization</em> or keyword filtering on very large chunks. Store rich metadata (titles, dates) to enable hybrid (keyword+vector) search.</p>
+<p><strong>Vector Storage:</strong> Choose a database suited to scale and use-case. As in Table 2, <strong>Pinecone</strong> or <strong>Chroma Cloud</strong> for managed ease, <strong>Qdrant/Weaviate/Milvus</strong> for self-hosting. Tune ANN index parameters for recall vs speed. Monitor index health and query performance continuously.</p>
+<p><strong>Retrieval Techniques:</strong> Besides purely dense retrieval, implement hybrid approaches: e.g. perform BM25 search on key terms and merge results with vector search (score fusion). Route queries: if it contains specific keywords or names, prefer keyword search; if it’s conceptual, use embeddings. Multi-stage pipelines (initial broad search → rerank or narrow focus) often yield best accuracy.</p>
+<p><strong>Evaluation Metrics:</strong> Tailor to task:</p>
+<ul>
+<li><strong>Retrieval:</strong> Recall@K, MRR (Mean Reciprocal Rank), precision, embedding similarity drift (monitor distribution).</li>
+<li><strong>Generation (Answering/Q&amp;A):</strong> Exact match, F1, or custom correctness checks. For open generation: ROUGE, BLEU, METEOR as proxies, but better to use <em>BERTScore</em> or model-based evaluators for semantic quality.</li>
+<li><strong>Summarization:</strong> ROUGE/BERTScore against reference summaries, plus human grades for coherence and faithfulness.</li>
+<li><strong>Dialogue:</strong> BLEU/ROUGE are weak; use human evaluation or specialized metrics (e.g. engagingness, F1 on content words).</li>
+<li><strong>Code generation:</strong> Executability of code, correctness tests.</li>
+<li><strong>User/Business Metrics:</strong> A/B test user satisfaction, error rate, task completion time, cost per successful query.</li>
+</ul>
+<p>Track these metrics over time to detect drift and guide improvements. For subjective outputs, employ rating tasks and RLHF cycles when needed.</p>
+<hr>
+</details>
+<details class="collapsible-section" id="safety%2C-alignment-%26-mitigations">
+<summary>Safety, Alignment &amp; Mitigations</summary>
+
+<p>LLM systems pose risks of hallucination, bias, and misuse. Key mitigation strategies include:</p>
+<ul>
+<li><strong>Guardrails &amp; Policies:</strong> Implement system-level instructions (e.g. “If unsure, respond with ‘I don’t have enough information’”). Use content filters (model or regex) to block profanity, hate, or disallowed topics. Deploy a whitelist/blacklist of tools or APIs. Use the OWASP Top 10 for LLMs as guidance (avoiding prompt injection, data leaks).</li>
+<li><strong>Human-in-the-Loop:</strong> For critical domains (healthcare, legal), include a review step or limit the system to draft generation only.</li>
+<li><strong>Bias Mitigation:</strong> Audit outputs for demographic or ideological bias. Use fairness benchmarks and adversarial prompts. Retrain or curate data if biases are found.</li>
+<li><strong>Hallucination Control:</strong> As Cloudflare advises, use domain-appropriate models and plenty of data diversity. <strong>RAG</strong> itself is a guardrail: by providing actual sources, the model is less likely to fabricate facts. Prompt the model to cite sources. Instruct it to admit uncertainty if answers are unsupported.</li>
+<li><strong>Access Control:</strong> Restrict who can invoke what. Rate-limit APIs to prevent mass generation of disallowed content.</li>
+<li><strong>Monitoring &amp; Logging:</strong> Detect misuse by logging queries and flagging anomalous patterns (e.g. attempts to generate harmful content). Use automated “red team” queries periodically.</li>
+<li><strong>Secure Deployment:</strong> If sensitive data is involved, prefer on-prem or VPC deployment. Encrypt data at rest/in-flight. Keep models behind auth (never expose raw LLM API publicly).</li>
+<li><strong>Alignment Techniques:</strong> Consider fine-tuning or RLHF on domain-specific data to align the model’s outputs with desired values. OpenAI’s Evals and Anthropic’s constitution methods can guide alignment.</li>
+</ul>
+<p>By building robust security layers (guardrails, validation, auditing) from the start, and continuously testing for risks, LLM apps can be made safer and more trustworthy.</p>
+<hr>
+</details>
+<details class="collapsible-section" id="deployment-strategies-%26-cost-considerations">
+<summary>Deployment Strategies &amp; Cost Considerations</summary>
+
+<p>LLM app deployment varies by scale and requirements:</p>
+<ul>
+<li>
+<p><strong>Managed Services:</strong> Easiest path: call a cloud LLM API (OpenAI, Azure OpenAI, Anthropic, Google Vertex AI) from your app. This offloads scaling/inference to the provider. You pay per token (prompts+completions). Model updates are automatic. Downside: vendor lock-in and ongoing costs. For large sustained usage, compare token costs vs self-hosting.</p>
+</li>
+<li>
+<p><strong>Containers/Kubernetes:</strong> Package LLM inference in Docker (e.g. using NVIDIA Triton or Hugging Face’s <code>transformers</code> server). Deploy on GPU-enabled K8s (AWS EKS, Azure AKS, GCP GKE) for autoscaling. This offers control and the ability to use any open model (GPT-NeoX, Llama2, Mistral, etc.). Requires infra management. Use autoscaling based on GPU utilization. Cost: GPU instances (e.g. A100/H100) are expensive; plan for peak load (or use spot instances to save cost).</p>
+</li>
+<li>
+<p><strong>Serverless Functions:</strong> Only feasible for <em>very small</em> models (e.g. 2B parameters or less) due to memory limits. Example: deploying a <code>distilgpt2</code> model on AWS Lambda (no GPU) for cheap but limited inference. Generally not recommended for anything beyond experiments.</p>
+</li>
+<li>
+<p><strong>Hybrid:</strong> Many teams use API for inference but host vector DB and lightweight microservices in cloud or on-prem. E.g. Node.js/Python microservices to call OpenAI API and query PostgreSQL (pgvector) or Redis.</p>
+</li>
+<li>
+<p><strong>On-Prem/Bare-metal:</strong> For maximum privacy/performance, run models on your own servers. Requires GPUs/TPUs and ML ops expertise. Use this if data cannot leave premises or to optimize cost at very high volume. NVIDIA DGX or similar hardware can serve many queries, but initial investment is high.</p>
+</li>
+<li>
+<p><strong>Cost Management:</strong> Monitor usage: <em>LLM token costs</em> often dominate. Optimize prompts (shorten context, remove redundancy) to cut tokens. Use <strong>smaller models</strong> for routine tasks (e.g. fine-tuned 7B instead of 70B if sufficient). Cache frequent queries or completions. Track your vector DB size and query volume (storage/ops costs). Many providers charge per GB stored or per query on vector DB as well.</p>
+</li>
+</ul>
+<p>A cost model example: at 1M queries/month, a 175B model at $0.12/1K tokens can cost tens of thousands USD. In contrast, a self-hosted 13B model on GPUs might cost similarly after amortized hardware and power. Analyze throughput requirements and do a cost-benefit: often combining a free/inexpensive model for 90% of queries and a top-tier model for the rest is optimal.</p>
+<hr>
+</details>
+<details class="collapsible-section" id="prompt-engineering-and-testing">
+<summary>Prompt Engineering and Testing</summary>
+
+<p>Well-crafted prompts are critical. Use modular prompts (templates) with placeholders for context. Common best practices:</p>
+<ul>
+<li><strong>Few-shot with Rationale:</strong> Provide examples with chain-of-thought in answers to teach the model reasoning style.</li>
+<li><strong>System Prompts:</strong> If the model supports system-level instructions (GPT-4o style), set them for role definition and restrictions (tone, style, safety rules).</li>
+<li><strong>Dynamic Prompting:</strong> Generate prompts via code (prompt templates in LangChain) to avoid manual string manipulation.</li>
+<li><strong>Prompt Versioning:</strong> Keep prompt changes in source control. Use <strong>steering files</strong> or config (per [33]) for reproducibility.</li>
+</ul>
+<p>For testing, embed <strong>unit tests for prompts</strong>: e.g. given a fixed query, assert the output contains expected keywords or format. Tools like OpenAI Evals let you write these tests programmatically. For more complex tasks, use integrated testing frameworks (e.g. <strong>LangSmith</strong>, <strong>apxml Evaluate</strong>) to run evaluations continuously.</p>
+<hr>
+</details>
+<details class="collapsible-section" id="safety%2C-bias-%26-hallucination-mitigation">
+<summary>Safety, Bias &amp; Hallucination Mitigation</summary>
+
+<p>Mitigation strategies must be baked into design:</p>
+<ul>
+<li><strong>Hallucination Checks:</strong> Always encourage verifiability. E.g. include a final step: “Check your answer against the retrieved facts.” Or use the LLM itself to verify its output (self-consistency). The Cloudflare guide suggests adding RAG and instructing fallback responses.</li>
+<li><strong>Bias Testing:</strong> Use benchmarks (e.g. CrowS-Pairs, StereoSet) on your model. If bias is detected, options include augmenting training data or applying output filters.</li>
+<li><strong>Misuse Prevention:</strong> Implement prompt sanitation and limit what tasks are allowed. For example, disallow “jailbreak” style prompts that attempt to override the system’s instructions. Monitor logs for such attempts.</li>
+<li><strong>Human Oversight:</strong> In risky domains, have a human review or approve final outputs. For customer-facing bots, consider an “advisor mode” where the LLM suggests an answer but a human sends it.</li>
+</ul>
+<p>By layering these strategies with continuous monitoring (see above), one can mitigate many risks. As Cloudflare notes, <strong>architectural security measures</strong> (guardrails, validation, DLP) are essential to stop AI from being misused.</p>
+<hr>
+</details>
+<details class="collapsible-section" id="evaluation-metrics">
+<summary>Evaluation Metrics</summary>
+
+<ul>
+<li><strong>Retrieval:</strong> Recall@k, Mean Reciprocal Rank (MRR) — evaluate whether relevant docs are found. Track similarity score distributions to detect model drift.</li>
+<li><strong>Generation Quality:</strong> For closed tasks use accuracy/F1. For open responses, use BLEU/ROUGE for test sets, or semantic metrics like BERTScore. Crucially, conduct human evaluation (expert review for factuality and coherence).</li>
+<li><strong>User Metrics:</strong> Task completion rate, response helpfulness ratings, and engagement (e.g. follow-up questions) reflect real-world success.</li>
+<li><strong>Operational:</strong> Latency percentiles (P50/P95/P99), error rates (timeouts, API failures), and cost-per-request.</li>
+</ul>
+<p>Collect these metrics continuously; they inform whether architecture changes (new pattern, different model) actually improve outcomes.</p>
+<hr>
+</details>
+<details class="collapsible-section" id="recommendations-and-checklist">
+<summary>Recommendations and Checklist</summary>
+
+<ul>
+<li><strong>Start Simple:</strong> Prototype with a direct LLM or Basic RAG pipeline. Only add complexity (agents, multi-stage retrieval) if needed by accuracy or feature gaps.</li>
+<li><strong>Define Clear Objectives:</strong> Match patterns to goals. E.g. need fact-grounding → RAG; need computation → code agent; multi-step goal → agent framework.</li>
+<li><strong>Monitor &amp; Evaluate:</strong> Set up logging and metrics from day one. Build eval tests for key scenarios and run them in CI.</li>
+<li><strong>Budget Wisely:</strong> Model costs dominate. Use the smallest model that meets quality needs; batch queries when possible; use caching.</li>
+<li><strong>Team &amp; Scale Fit:</strong> Small teams should lean on managed APIs and existing frameworks. Larger teams or products at scale should invest in robust architecture (dedicated vector DB, microservices, MLOps pipelines).</li>
+<li><strong>Data Hygiene:</strong> Chunk and index documents smartly. Keep your vector store and training data clean to improve relevance and reduce hallucinations.</li>
+<li><strong>Security by Design:</strong> Apply guardrails and data validation. Test for prompt injections and have content filters in place.</li>
+<li><strong>Iterate Quickly:</strong> Use prompt chaining and agent patterns to refine system answers without retraining. Update the knowledge base for new info (RAG allows “hot-swapping” sources).</li>
+<li><strong>Stay Informed:</strong> Follow updates from AI providers (e.g. new model releases, updated APIs). Adapt architecture (e.g. use new features like function-calling or retrieval as soon as stable).</li>
+</ul>
+<p><strong>Short Checklist:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item enabled"><label><input class="task-list-item-checkbox"type="checkbox"> <strong>Use-Case Alignment:</strong> Is the pattern matching the task? (Table 1 guidance)</label></li>
+<li class="task-list-item enabled"><label><input class="task-list-item-checkbox"type="checkbox"> <strong>Data Prep:</strong> Are documents properly chunked/indexed with metadata?</label></li>
+<li class="task-list-item enabled"><label><input class="task-list-item-checkbox"type="checkbox"> <strong>Model &amp; Tools:</strong> Choose model(s) and any tool integrations (APIs, code) needed.</label></li>
+<li class="task-list-item enabled"><label><input class="task-list-item-checkbox"type="checkbox"> <strong>Prototyping:</strong> Build a minimum viable pipeline (e.g. RAG chain).</label></li>
+<li class="task-list-item enabled"><label><input class="task-list-item-checkbox"type="checkbox"> <strong>Evaluation Set:</strong> Define test queries and metrics before scaling.</label></li>
+<li class="task-list-item enabled"><label><input class="task-list-item-checkbox"type="checkbox"> <strong>CI/CD:</strong> Add automated prompt/behavior tests and integrate into build.</label></li>
+<li class="task-list-item enabled"><label><input class="task-list-item-checkbox"type="checkbox"> <strong>Monitoring:</strong> Instrument latency, cost, recall, and output quality.</label></li>
+<li class="task-list-item enabled"><label><input class="task-list-item-checkbox"type="checkbox"> <strong>Security:</strong> Implement guardrails, access control, and prompt sanitization.</label></li>
+<li class="task-list-item enabled"><label><input class="task-list-item-checkbox"type="checkbox"> <strong>Cost Control:</strong> Monitor expenses (tokens, compute) and optimize prompts.</label></li>
+<li class="task-list-item enabled"><label><input class="task-list-item-checkbox"type="checkbox"> <strong>Review &amp; Iterate:</strong> Continuously collect feedback (human-in-loop) and refine patterns.</label></li>
+</ul>
+</details>
+
+      </article>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({ startOnLoad: false, theme: "default" });
+
+    function setTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      try { localStorage.setItem("mdcool-theme", theme); } catch {}
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn) btn.querySelector("span").textContent = theme === "dark" ? "Light mode" : "Dark mode";
+    }
+
+    function toggleTheme() {
+      setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+    }
+
+    try {
+      const savedTheme = localStorage.getItem("mdcool-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.dataset.theme = savedTheme;
+      }
+    } catch {}
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      setTheme(document.documentElement.dataset.theme || "light");
+
+      // Mermaid diagrams — must expand sections first so diagrams have dimensions
+      const mermaidBlocks = document.querySelectorAll("pre code.language-mermaid");
+      if (mermaidBlocks.length > 0) {
+        // Temporarily open all collapsed sections
+        const closedSections = [...document.querySelectorAll(".collapsible-section:not([open])")];
+        closedSections.forEach(s => s.open = true);
+
+        mermaidBlocks.forEach((code) => {
+          const pre = code.parentElement;
+          const wrapper = document.createElement("div");
+          wrapper.className = "mermaid-container";
+
+          const controls = document.createElement("div");
+          controls.className = "mermaid-zoom-controls";
+          controls.innerHTML = '<button class="mermaid-zoom-btn" data-action="in" title="Zoom in">+</button>' +
+            '<button class="mermaid-zoom-btn" data-action="out" title="Zoom out">−</button>' +
+            '<button class="mermaid-zoom-btn" data-action="reset" title="Reset zoom">⟳</button>';
+
+          const diagram = document.createElement("div");
+          diagram.className = "mermaid";
+          diagram.textContent = code.textContent;
+
+          wrapper.appendChild(controls);
+          wrapper.appendChild(diagram);
+          pre.replaceWith(wrapper);
+        });
+
+        await mermaid.run();
+
+        // Re-collapse sections after render
+        closedSections.forEach(s => s.open = false);
+      }
+
+      // Also re-render mermaid when a section is opened (handles edge cases)
+      document.querySelectorAll(".collapsible-section").forEach(section => {
+        section.addEventListener("toggle", () => {
+          if (section.open) {
+            const unrendered = section.querySelectorAll(".mermaid:not([data-processed])");
+            if (unrendered.length) mermaid.run({ nodes: [...unrendered] });
+          }
+        });
+      });
+
+      // Mermaid zoom controls + drag-to-pan
+      document.querySelectorAll(".mermaid-zoom-controls").forEach(controls => {
+        const container = controls.parentElement;
+        const diagram = container.querySelector(".mermaid");
+        let scale = 1, panX = 0, panY = 0;
+        let isDragging = false, startX = 0, startY = 0;
+
+        function applyTransform() {
+          diagram.style.transform = "scale(" + scale + ") translate(" + panX + "px, " + panY + "px)";
+        }
+
+        controls.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-action]");
+          if (!btn) return;
+          const action = btn.dataset.action;
+          if (action === "in") scale = Math.min(scale + 0.25, 3);
+          else if (action === "out") scale = Math.max(scale - 0.25, 0.25);
+          else { scale = 1; panX = 0; panY = 0; }
+          applyTransform();
+          diagram.style.cursor = scale > 1 ? "grab" : "default";
+          if (scale <= 1) {
+            const natural = diagram.scrollHeight;
+            container.style.height = (natural * scale) + "px";
+          } else {
+            container.style.height = "auto";
+          }
+        });
+
+        diagram.addEventListener("mousedown", (e) => {
+          if (scale <= 1) return;
+          isDragging = true;
+          startX = e.clientX - panX;
+          startY = e.clientY - panY;
+          diagram.style.cursor = "grabbing";
+          e.preventDefault();
+        });
+
+        document.addEventListener("mousemove", (e) => {
+          if (!isDragging) return;
+          panX = e.clientX - startX;
+          panY = e.clientY - startY;
+          applyTransform();
+        });
+
+        document.addEventListener("mouseup", () => {
+          if (!isDragging) return;
+          isDragging = false;
+          diagram.style.cursor = "grab";
+        });
+      });
+
+      // Code blocks: language label + copy button
+      document.querySelectorAll("pre > code, pre code[class*='language-']").forEach((code) => {
+        const pre = code.closest("pre");
+        if (!pre || pre.closest(".mermaid")) return;
+        if (pre.parentElement?.classList.contains("code-block-wrapper")) return;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "code-block-wrapper";
+        pre.parentNode.insertBefore(wrapper, pre);
+        wrapper.appendChild(pre);
+
+        // Language label
+        const langClass = code.className.match(/language-(\w+)/);
+        const lang = langClass && langClass[1] ? langClass[1] : "";
+
+        if (lang) {
+          const label = document.createElement("span");
+          label.className = "code-lang-label";
+          label.textContent = lang;
+          wrapper.appendChild(label);
+        }
+
+        // Detect file tree content
+        const text = code.textContent || "";
+        const isFileTree = /[├└│┌┐┘┤┬┴┼─┃┣┗┏┓┛┠┰┸╋━]/.test(text) ||
+          (/[\\/]/.test(text) && text.split("\n").length > 2 && text.split("\n").every(l => !l.includes("=") && !l.includes("(") && l.length < 80));
+
+        if (isFileTree) {
+          wrapper.classList.add("file-tree");
+          // Enhance tree rendering with icons
+          const lines = code.querySelectorAll(".line");
+          if (lines.length > 0) {
+            lines.forEach((line) => {
+              const lineText = line.textContent || "";
+              const span = line.querySelector("span") || line;
+              const html = span.innerHTML;
+              // Add icons: 📁 for dirs, 📄 for files
+              const enhanced = html
+                .replace(/([├└│┃┣┗─━]+\s*)/g, '<span class="tree-connector">$1</span>')
+                .replace(/([\w.-]+\/)/g, '<span class="tree-dir"><span class="tree-icon">📁</span>$1</span>')
+                .replace(/([\w.-]+\.[a-z]{1,5})(?=[^/]|$)/gi, '<span class="tree-file"><span class="tree-icon">📄</span>$1</span>');
+              span.innerHTML = enhanced;
+            });
+          }
+          // Show "file tree" label
+          if (!lang) {
+            const label = document.createElement("span");
+            label.className = "code-lang-label";
+            label.textContent = "file tree";
+            wrapper.appendChild(label);
+          }
+        } else if (!lang) {
+          wrapper.classList.add("plain-text");
+        }
+
+        // Line numbers for blocks with 3+ lines
+        const lineCount = code.querySelectorAll(".line").length || text.split("\n").length;
+        if (lineCount >= 3 && !isFileTree) {
+          wrapper.classList.add("has-line-numbers");
+        }
+
+        // Copy button
+        const btn = document.createElement("button");
+        btn.className = "code-copy-btn";
+        btn.textContent = "Copy";
+        btn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(code.textContent);
+            btn.textContent = "✓ Copied";
+            btn.classList.add("copied");
+            setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 1500);
+          } catch {}
+        });
+        wrapper.appendChild(btn);
+      });
+    });
+
+    // Toggle all sections
+    function toggleAllSections() {
+      const sections = document.querySelectorAll(".collapsible-section");
+      const btn = document.getElementById("toggleAllBtn");
+      const allOpen = [...sections].every(s => s.open);
+
+      sections.forEach(s => s.open = !allOpen);
+      btn.querySelector("span").textContent = allOpen ? "Expand all" : "Collapse all";
+      btn.querySelector("svg").style.transform = allOpen ? "" : "rotate(180deg)";
+    }
+
+    // TOC
+    function toggleToc() {
+      const sidebar = document.getElementById("tocSidebar");
+      const showBtn = document.getElementById("tocShowBtn");
+      const layout = document.querySelector(".page-layout");
+      sidebar.classList.toggle("collapsed");
+      layout.classList.toggle("toc-hidden");
+      showBtn.classList.toggle("visible", sidebar.classList.contains("collapsed"));
+    }
+
+    (function buildToc() {
+      const tocList = document.getElementById("tocList");
+      const sections = document.querySelectorAll(".collapsible-section[id]");
+      const summaries = document.querySelectorAll(".collapsible-section summary");
+
+      sections.forEach((section, i) => {
+        const id = section.id;
+        const text = summaries[i]?.textContent?.trim() || id;
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = "#" + id;
+        a.textContent = text;
+        a.dataset.id = id;
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          section.open = true;
+          section.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        li.appendChild(a);
+        tocList.appendChild(li);
+      });
+
+      // Active state tracking via IntersectionObserver
+      const tocLinks = tocList.querySelectorAll("a");
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            tocLinks.forEach(l => l.classList.remove("active"));
+            const link = tocList.querySelector('a[data-id="' + entry.target.id + '"]');
+            if (link) link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-60px 0px -80% 0px" });
+
+      sections.forEach(s => observer.observe(s));
+    })();
+  </script>
+</body>
+</html>
